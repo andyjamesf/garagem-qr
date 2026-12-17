@@ -106,6 +106,20 @@
     render(data);
   }
 
+  // Categorias cujo trabalho está incluído nas peças de uma revisão.
+  function replacedByParts(items) {
+    const otherOil = /travões|caixa|diferencial|transmiss|suspens|forquet|direção/;
+    return items.flatMap(i => {
+      const n = i.name.trim().toLowerCase(), out = [];
+      if ((n.startsWith("óleo") || n.startsWith("oleo")) && !otherOil.test(n)) out.push("oleo");
+      if (!n.startsWith("filtro")) return out;
+      if (/ ar(?![a-z])/.test(n) && !n.includes("condicionado")) out.push("filtro_ar");
+      if (/gasóleo|gasolina|combustível/.test(n)) out.push("filtro_combustivel");
+      if (n.includes("habitáculo")) out.push("filtro_habitaculo");
+      return out;
+    });
+  }
+
   function render({ vehicle: v, services }) {
     document.title = `${v.brand} ${v.model} — Histórico`;
     // Um prazo por tipo ("outro" separa-se pelo título), tal como pendingDues na app.
@@ -113,7 +127,10 @@
     const dues = services.filter(s => {
       if (s.next_due_km == null && s.next_due_date == null) return false;
       const key = s.category === "outro" ? `outro:${s.title}` : s.category;
-      return !seen.has(key) && seen.add(key);
+      const fresh = !seen.has(key);
+      seen.add(key);
+      if (s.category === "revisao") replacedByParts(s.items || []).forEach(c => seen.add(c));
+      return fresh;
     }).map(s => ({ ...s, late:
       (s.next_due_km != null && v.current_km != null && v.current_km >= s.next_due_km)
       || (s.next_due_date != null && new Date(s.next_due_date) < new Date()) }))
