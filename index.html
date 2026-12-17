@@ -31,6 +31,7 @@
   .plate { display: inline-block; font-size: 24px; letter-spacing: .05em; background: #fff; color: #22262a;
            border: 2px solid #22262a; border-radius: 4px; padding: 0 12px; }
   .due { margin: 20px 0 0; padding: 12px 16px; background: var(--kerb); color: #22262a; }
+  .due + .due { margin-top: 8px; }
   .due strong { display: block; font-size: 26px; line-height: 1.15; }
   .due.late { background: #b3261e; color: #fff; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 20px 0 0; }
@@ -107,16 +108,22 @@
 
   function render({ vehicle: v, services }) {
     document.title = `${v.brand} ${v.model} — Histórico`;
-    const next = services.find(s => s.next_due_km != null || s.next_due_date != null);
-    let dueHtml = "";
-    if (next) {
-      const late = (next.next_due_km != null && v.current_km != null && v.current_km >= next.next_due_km)
-        || (next.next_due_date && new Date(next.next_due_date) < new Date());
+    // Um prazo por tipo ("outro" separa-se pelo título), tal como pendingDues na app.
+    const seen = new Set();
+    const dues = services.filter(s => {
+      if (s.next_due_km == null && s.next_due_date == null) return false;
+      const key = s.category === "outro" ? `outro:${s.title}` : s.category;
+      return !seen.has(key) && seen.add(key);
+    }).map(s => ({ ...s, late:
+      (s.next_due_km != null && v.current_km != null && v.current_km >= s.next_due_km)
+      || (s.next_due_date != null && new Date(s.next_due_date) < new Date()) }))
+      .sort((a, b) => b.late - a.late);
+    const dueHtml = dues.map(d => {
       const parts = [];
-      if (next.next_due_km != null) parts.push(km(next.next_due_km));
-      if (next.next_due_date) parts.push(date(next.next_due_date));
-      dueHtml = `<div class="due ${late ? "late" : ""}">${late ? "Revisão em atraso" : "Próxima revisão"}<strong>${esc(parts.join(" ou "))}</strong>${esc(next.title)}</div>`;
-    }
+      if (d.next_due_km != null) parts.push(km(d.next_due_km));
+      if (d.next_due_date) parts.push(date(d.next_due_date));
+      return `<div class="due ${d.late ? "late" : ""}">${d.late ? "Em atraso" : "Próxima"}: ${esc(d.title)}<strong>${esc(parts.join(" ou "))}</strong></div>`;
+    }).join("");
     const plate = /^[A-Z0-9]{6}$/.test(v.plate || "") ? v.plate.match(/../g).join("-") : v.plate;
 
     app.innerHTML = `
