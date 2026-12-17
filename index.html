@@ -10,7 +10,7 @@
   @font-face { font-family: Barlow; font-weight: 600; src: url(fonts/Barlow-SemiBold.ttf); font-display: swap; }
   @font-face { font-family: BarlowSC; font-weight: 700; src: url(fonts/BarlowSemiCondensed-Bold.ttf); font-display: swap; }
   :root {
-    --asphalt: #22262a; --kerb: #f2c200;
+    --asphalt: #22262a; --kerb: #d6b04c;
     --bg: #e9eae6; --sheet: #fff; --ink: #22262a; --muted: #555b60;
     --line: #c6c9c3; --stamp: #1f4e9b; --warn: #b3261e;
   }
@@ -21,7 +21,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; font: 17px/1.45 Barlow, system-ui, sans-serif;
          background: var(--bg); color: var(--ink); }
-  body::before { content: ""; display: block; height: 14px;
+  body::before { content: ""; display: block; height: 6px;
     background: repeating-linear-gradient(90deg, var(--kerb) 0 34px, var(--asphalt) 34px 68px); }
   main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
   h1, h2, h3, .brand, .plate, .km, .due strong { font-family: BarlowSC, Barlow, sans-serif; font-weight: 700; }
@@ -30,10 +30,11 @@
   h1 small { font-weight: 700; color: var(--muted); font-size: 24px; }
   .plate { display: inline-block; font-size: 24px; letter-spacing: .05em; background: #fff; color: #22262a;
            border: 2px solid #22262a; border-radius: 4px; padding: 0 12px; }
-  .due { margin: 20px 0 0; padding: 12px 16px; background: var(--kerb); color: #22262a; }
+  .due { margin: 20px 0 0; padding: 12px 16px; background: var(--sheet); color: var(--ink);
+         border: 1px solid var(--kerb); border-radius: 6px; }
   .due + .due { margin-top: 8px; }
   .due strong { display: block; font-size: 26px; line-height: 1.15; }
-  .due.late { background: #b3261e; color: #fff; }
+  .due.late { background: #b3261e; border-color: #b3261e; color: #fff; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 20px 0 0; }
   dt { color: var(--muted); }
   dd { margin: 0; font-weight: 600; }
