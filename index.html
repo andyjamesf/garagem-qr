@@ -6,38 +6,51 @@
 <meta name="robots" content="noindex">
 <title>Histórico de manutenção</title>
 <style>
+  @font-face { font-family: Barlow; src: url(fonts/Barlow-Regular.ttf); font-display: swap; }
+  @font-face { font-family: Barlow; font-weight: 600; src: url(fonts/Barlow-SemiBold.ttf); font-display: swap; }
+  @font-face { font-family: BarlowSC; font-weight: 700; src: url(fonts/BarlowSemiCondensed-Bold.ttf); font-display: swap; }
   :root {
-    --bg: #f6f5f3; --card: #fff; --ink: #1d1b19; --muted: #6b665f;
-    --line: #e4e0da; --accent: #e85d04; --warn: #b42318;
+    --asphalt: #22262a; --kerb: #f2c200;
+    --bg: #e9eae6; --sheet: #fff; --ink: #22262a; --muted: #555b60;
+    --line: #c6c9c3; --stamp: #1f4e9b; --warn: #b3261e;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #151311; --card: #1f1c19; --ink: #f1ede8; --muted: #a39d94; --line: #34302b; }
+    :root { --bg: #181b1e; --sheet: #22262a; --ink: #e9eae6; --muted: #abb0b4;
+            --line: #3a4046; --stamp: #8db4f2; --warn: #ff8a80; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  body { margin: 0; font: 17px/1.45 Barlow, system-ui, sans-serif;
          background: var(--bg); color: var(--ink); }
-  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
-  .brand { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
-  h1 { font-size: 26px; margin: 4px 0 2px; }
-  .plate { display: inline-block; font-weight: 700; letter-spacing: .05em; border: 2px solid var(--ink);
-           border-radius: 4px; padding: 1px 8px; margin-top: 6px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+  body::before { content: ""; display: block; height: 14px;
+    background: repeating-linear-gradient(90deg, var(--kerb) 0 34px, var(--asphalt) 34px 68px); }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1, h2, h3, .brand, .plate, .km, .due strong { font-family: BarlowSC, Barlow, sans-serif; font-weight: 700; }
+  .brand { font-size: 20px; }
+  h1 { font-size: 36px; line-height: 1.05; margin: 20px 0 10px; }
+  h1 small { font-weight: 700; color: var(--muted); font-size: 24px; }
+  .plate { display: inline-block; font-size: 24px; letter-spacing: .05em; background: #fff; color: #22262a;
+           border: 2px solid #22262a; border-radius: 4px; padding: 0 12px; }
+  .due { margin: 20px 0 0; padding: 12px 16px; background: var(--kerb); color: #22262a; }
+  .due strong { display: block; font-size: 26px; line-height: 1.15; }
+  .due.late { background: #b3261e; color: #fff; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 20px 0 0; }
   dt { color: var(--muted); }
-  dd { margin: 0; }
-  .due { font-weight: 600; }
-  .due.late { color: var(--warn); }
-  h2 { font-size: 18px; margin: 28px 0 0; }
-  .svc { border-left: 3px solid var(--accent); }
-  .svc h3 { margin: 0; font-size: 17px; }
-  .meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  dd { margin: 0; font-weight: 600; }
+  h2 { font-size: 22px; margin: 32px 0 8px; }
+  .book { background: var(--sheet); border-top: 3px solid var(--ink); }
+  .svc { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 16px 12px; border-bottom: 1px solid var(--line); }
+  .km { font-size: 21px; line-height: 1.2; white-space: nowrap; }
+  .date { color: var(--stamp); font-size: 14px; font-weight: 600; }
+  .svc h3 { margin: 0; font-size: 20px; line-height: 1.2; }
+  .meta { color: var(--muted); font-size: 15px; }
   .svc p { margin: 8px 0 0; white-space: pre-wrap; }
-  ul { margin: 8px 0 0; padding-left: 18px; }
-  li { margin: 2px 0; }
-  .ref { color: var(--muted); font-size: 13px; }
-  .cost { margin-top: 8px; font-weight: 600; }
+  ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  li { padding: 2px 0; }
+  .ref { color: var(--muted); font-size: 14px; }
+  .cost { margin-top: 8px; font-weight: 600; text-align: right; }
   .msg { text-align: center; color: var(--muted); margin-top: 80px; }
-  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 32px; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 32px; }
+  a { color: var(--stamp); }
 </style>
 </head>
 <body>
@@ -102,29 +115,28 @@
       const parts = [];
       if (next.next_due_km != null) parts.push(km(next.next_due_km));
       if (next.next_due_date) parts.push(date(next.next_due_date));
-      dueHtml = `<dt>Próxima</dt><dd class="due ${late ? "late" : ""}">${late ? "Em atraso: " : ""}${esc(parts.join(" ou "))} · ${esc(next.title)}</dd>`;
+      dueHtml = `<div class="due ${late ? "late" : ""}">${late ? "Revisão em atraso" : "Próxima revisão"}<strong>${esc(parts.join(" ou "))}</strong>${esc(next.title)}</div>`;
     }
-    const last = services[0];
+    const plate = /^[A-Z0-9]{6}$/.test(v.plate || "") ? v.plate.match(/../g).join("-") : v.plate;
 
     app.innerHTML = `
       <div class="brand">${esc(v.workshop_name || "Histórico de manutenção")}</div>
-      <h1>${esc(v.brand)} ${esc(v.model)}${v.year ? ` <small>(${esc(v.year)})</small>` : ""}</h1>
-      ${v.plate ? `<span class="plate">${esc(v.plate)}</span>` : ""}
-      <section class="card"><dl>
+      <h1>${esc(v.brand)} ${esc(v.model)}${v.year ? ` <small>${esc(v.year)}</small>` : ""}</h1>
+      ${v.plate ? `<span class="plate">${esc(plate)}</span>` : ""}
+      ${dueHtml}
+      <dl>
         <dt>Tipo</dt><dd>${v.kind === "moto" ? "Mota" : "Carro"}</dd>
         ${v.engine ? `<dt>Motor</dt><dd>${esc(v.engine)}</dd>` : ""}
         ${v.fuel ? `<dt>Combustível</dt><dd>${esc(v.fuel)}</dd>` : ""}
         <dt>Km registados</dt><dd>${km(v.current_km)}</dd>
-        <dt>Última intervenção</dt><dd>${last ? `${date(last.date)} · ${km(last.km)} · ${esc(last.title)}` : "—"}</dd>
-        ${dueHtml}
-      </dl></section>
+      </dl>
 
-      <h2>Histórico (${services.length})</h2>
-      ${services.length ? services.map(svc).join("") : `<p class="msg" style="margin-top:24px">Sem intervenções registadas.</p>`}
+      <h2>Livro de revisões</h2>
+      ${services.length ? `<div class="book">${services.map(svc).join("")}</div>` : `<p>Ainda não há intervenções registadas.</p>`}
 
       <footer>
-        ${v.workshop_phone ? `Contacto: <a href="tel:${esc(v.workshop_phone)}">${esc(v.workshop_phone)}</a><br>` : ""}
-        Página só de leitura · gerada pela app Garagem
+        ${v.workshop_phone ? `Contacto da oficina: <a href="tel:${esc(v.workshop_phone)}">${esc(v.workshop_phone)}</a><br>` : ""}
+        Página só de leitura
       </footer>`;
   }
 
@@ -134,12 +146,15 @@
     const total = parts + (s.labour_cost ?? 0);
     const showCost = s.labour_cost != null || items.some(i => i.unit_price != null);
     return `
-      <article class="card svc">
-        <h3>${esc(s.title)}</h3>
-        <div class="meta">${date(s.date)} · ${km(s.km)} · ${esc(CATEGORIES[s.category] || s.category)}${s.workshop ? ` · ${esc(s.workshop)}` : ""}</div>
-        ${s.description ? `<p>${esc(s.description)}</p>` : ""}
-        ${items.length ? `<ul>${items.map(i => `<li>${esc(i.name)}${i.brand ? ` — ${esc(i.brand)}` : ""}${i.quantity != null ? ` × ${qty(i.quantity)} ${esc(i.unit || "")}` : ""}${i.part_number ? ` <span class="ref">ref. ${esc(i.part_number)}</span>` : ""}</li>`).join("")}</ul>` : ""}
-        ${showCost && total > 0 ? `<div class="cost">Total: ${eur(total)}</div>` : ""}
+      <article class="svc">
+        <div><div class="km">${km(s.km)}</div><div class="date">${date(s.date)}</div></div>
+        <div>
+          <h3>${esc(s.title)}</h3>
+          <div class="meta">${esc(CATEGORIES[s.category] || s.category)}${s.workshop ? `, por ${esc(s.workshop)}` : ""}</div>
+          ${s.description ? `<p>${esc(s.description)}</p>` : ""}
+          ${items.length ? `<ul>${items.map(i => `<li>${esc(i.name)}${i.brand ? ` ${esc(i.brand)}` : ""}${i.quantity != null ? `, ${qty(i.quantity)} ${esc(i.unit || "")}` : ""}${i.part_number ? ` <span class="ref">ref. ${esc(i.part_number)}</span>` : ""}</li>`).join("")}</ul>` : ""}
+          ${showCost && total > 0 ? `<div class="cost">Total: ${eur(total)}</div>` : ""}
+        </div>
       </article>`;
   }
 
